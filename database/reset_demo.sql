@@ -11,6 +11,10 @@ USE `e_posyandu_mvp`;
 
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE `audit_logs`;
+TRUNCATE TABLE `jadwal_imunisasi_balita`;
+TRUNCATE TABLE `riwayat_imunisasi`;
+TRUNCATE TABLE `jadwal_imunisasi`;
+TRUNCATE TABLE `jenis_imunisasi`;
 TRUNCATE TABLE `hasil_antropometri`;
 TRUNCATE TABLE `timbangan_bulanan`;
 TRUNCATE TABLE `consent_records`;

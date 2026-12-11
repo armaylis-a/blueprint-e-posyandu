@@ -104,9 +104,7 @@ function validate_child_payload(array $input): array
             $errors['tgl_daftar'] = 'Tanggal daftar harus setelah tanggal lahir.';
         }
 
-        $age = $birthDate->diff($registerDate);
-        $ageInMonths = ((int) $age->y * 12) + (int) $age->m;
-        if ($ageInMonths > 60) {
+        if ($registerDate > $birthDate->modify('+60 months')) {
             $errors['tgl_lahir'] = 'Cakupan MVP hanya balita usia 0–60 bulan.';
         }
     }

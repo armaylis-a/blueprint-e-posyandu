@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require();
+auth_require_role('kader');
 
 $children = [];
 $databaseReady = true;
@@ -47,8 +48,8 @@ require __DIR__ . '/../../partials/header.php';
 </section>
 
 <div class="alert alert-warning" role="note">
-    <strong>Assessor demo.</strong>
-    Sistem menggunakan ambang tinggi IF-ELSE dari blueprint. Ini bukan z-score WHO/Kemenkes dan bukan diagnosis.
+<strong>Hasil skrining antropometri.</strong>
+Perhitungan menggunakan tabel LMS Standar Pertumbuhan Anak WHO 2006. Hasil skrining bukan diagnosis dan perlu ditinjau tenaga kesehatan.
 </div>
 
 <?php if (!$databaseReady): ?>
@@ -119,7 +120,7 @@ require __DIR__ . '/../../partials/header.php';
 
             <div class="form-actions">
                 <a class="button button-ghost" href="<?= e(app_url('modules/timbangan/index.php')) ?>">Batal</a>
-                <button class="button button-primary" type="submit">Simpan &amp; Hitung Demo</button>
+                <button class="button button-primary" type="submit">Simpan &amp; Skrining WHO</button>
             </div>
         </form>
     </section>

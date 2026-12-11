@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require();
-auth_require_role('kader', 'supervisor', 'admin');
+auth_require_role('kader');
 
 if (!is_post()) {
     http_response_code(405);
@@ -52,9 +52,9 @@ if ($errors !== [] || $child === null || $assessment === null) {
     measurement_form_redirect($data, $errors !== [] ? $errors : ['form' => 'Data pengukuran belum valid.']);
 }
 
-$standard = find_demo_standard();
+$standard = find_who_standard();
 if ($standard === null) {
-    measurement_form_redirect($data, ['form' => 'Standar demo belum tersedia. Import ulang seed database.']);
+    measurement_form_redirect($data, ['form' => 'Standar WHO belum tersedia. Import ulang seed database.']);
 }
 
 try {
@@ -104,12 +104,15 @@ try {
             (id_timbangan, id_standar, tb_u_zscore, bb_u_zscore, bb_tb_zscore,
              status_stunting, status_gizi, perlu_tinjauan, review_status, catatan)
          VALUES
-            (:id_timbangan, :id_standar, NULL, NULL, NULL,
+            (:id_timbangan, :id_standar, :tb_u_zscore, :bb_u_zscore, :bb_tb_zscore,
              :status_stunting, :status_gizi, :perlu_tinjauan, :review_status, :catatan)'
     );
     $insertAssessment->execute([
-        'id_timbangan'   => $measurementId,
-        'id_standar'     => (int) $standard['id_standar'],
+        'id_timbangan'    => $measurementId,
+        'id_standar'      => (int) $standard['id_standar'],
+        'tb_u_zscore'     => $assessment['tb_u_zscore'],
+        'bb_u_zscore'     => $assessment['bb_u_zscore'],
+        'bb_tb_zscore'    => $assessment['bb_tb_zscore'],
         'status_stunting' => $assessment['status_stunting'],
         'status_gizi'     => $assessment['status_gizi'],
         'perlu_tinjauan'  => $assessment['perlu_tinjauan'],
@@ -120,9 +123,10 @@ try {
     write_audit('create', 'timbangan', $measurementId, 'Pengukuran disimpan dan dinilai.');
     $pdo->commit();
 
-    $message = $assessment['status_stunting'] === 'demo_indikasi_stunting'
-        ? 'Timbangan tersimpan. Hasil: indikasi stunting, perlu ditinjau.'
-        : 'Timbangan tersimpan. Hasil: normal.';
+    $message = 'Timbangan tersimpan. ' . $assessment['catatan'];
+    if ($assessment['perlu_tinjauan'] === 1) {
+        $message .= ' Tinjau bersama tenaga kesehatan.';
+    }
     set_flash('success', $message);
     redirect(app_url('modules/timbangan/index.php'));
 } catch (PDOException $exception) {

@@ -34,9 +34,43 @@ try {
     $addCheck('Password tersimpan sebagai hash', $hashCount >= 2, $hashCount . ' akun terverifikasi');
 
     $standard = db()->query(
-        "SELECT COUNT(*) FROM standar_antropometri WHERE kode_standar = 'DEMO-IFELSE' AND is_demo = 1"
+        "SELECT COUNT(*) FROM standar_antropometri
+         WHERE kode_standar IN ('WHO-2006-LMS', 'WHO-LHFA')
+           AND versi_standar = '2006' AND is_demo = 0"
     )->fetchColumn();
-    $addCheck('Standar demo tersedia', (int) $standard >= 1);
+    $addCheck('Standar WHO tersedia', (int) $standard >= 1);
+
+    $immunizationTypes = (int) db()->query(
+        'SELECT COUNT(*) FROM jenis_imunisasi WHERE is_active = 1'
+    )->fetchColumn();
+    $expectedImmunizationRows = (int) db()->query(
+        "SELECT COUNT(*) FROM jenis_imunisasi
+         WHERE is_active = 1 AND (
+            (kode_imunisasi = 'HB0' AND nama_imunisasi = 'Hepatitis B (HB-0)' AND keterangan = '0-7 hari')
+            OR (kode_imunisasi = 'BCG_POLIO1' AND nama_imunisasi = 'BCG + Polio 1' AND keterangan = '1 bulan')
+            OR (kode_imunisasi = 'DPT_HB1_POLIO2' AND nama_imunisasi = 'DPT/HB 1 + Polio 2' AND keterangan = '2 bulan')
+            OR (kode_imunisasi = 'DPT_HB2_POLIO3' AND nama_imunisasi = 'DPT/HB 2 + Polio 3' AND keterangan = '3 bulan')
+            OR (kode_imunisasi = 'DPT_HB3_POLIO4' AND nama_imunisasi = 'DPT/HB 3 + Polio 4' AND keterangan = '4 bulan')
+            OR (kode_imunisasi = 'CAMPAK' AND nama_imunisasi = 'Campak' AND keterangan = '9 bulan')
+         )"
+    )->fetchColumn();
+    $addCheck(
+        'Katalog imunisasi sesuai daftar dan usia',
+        $immunizationTypes === 6 && $expectedImmunizationRows === 6,
+        $immunizationTypes . ' jenis aktif; ' . $expectedImmunizationRows . ' cocok'
+    );
+    $appointmentTable = (int) db()->query(
+        "SELECT COUNT(*) FROM information_schema.tables
+         WHERE table_schema = DATABASE() AND table_name = 'jadwal_imunisasi_balita'"
+    )->fetchColumn();
+    $addCheck('Tabel jadwal imunisasi per balita tersedia', $appointmentTable === 1);
+
+    $whoTable = __DIR__ . '/../database/who_anthro_2006.csv';
+    $addCheck(
+        'Tabel LMS WHO tersedia',
+        is_file($whoTable) && filesize($whoTable) > 100000,
+        is_file($whoTable) ? number_format((int) filesize($whoTable)) . ' bytes' : 'file tidak ditemukan'
+    );
 
     $orphans = (int) db()->query(
         'SELECT COUNT(*)
@@ -47,9 +81,9 @@ try {
     $addCheck('Hasil tidak memiliki measurement orphan', $orphans === 0, $orphans . ' orphan');
 
     $demoChildren = (int) db()->query(
-        "SELECT COUNT(*) FROM data_balita WHERE nama_balita LIKE 'Anak Demo%'"
+        "SELECT COUNT(*) FROM data_balita WHERE kode_balita LIKE 'BALITA-DEMO-%'"
     )->fetchColumn();
-    $addCheck('Nama balita contoh terdeteksi', $demoChildren >= 8, $demoChildren . ' nama demo');
+    $addCheck('Kode balita contoh terdeteksi', $demoChildren >= 8, $demoChildren . ' kode demo');
 } catch (Throwable $exception) {
     $addCheck('Eksekusi validasi', false, $exception->getMessage());
 }

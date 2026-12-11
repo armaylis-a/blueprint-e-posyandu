@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require();
+auth_require_role('kader', 'bidan');
 
 $month = request_string($_GET, 'bulan', 7);
 $report = null;
@@ -45,11 +46,12 @@ require __DIR__ . '/../../partials/header.php';
         <div class="print-summary">
             <div><span>Total pengukuran</span><strong><?= e((string) $report['summary']['total']) ?></strong></div>
             <div><span>Balita terukur</span><strong><?= e((string) $report['summary']['children']) ?></strong></div>
-            <div><span>Indikasi demo</span><strong><?= e((string) $report['summary']['indication']) ?></strong></div>
-            <div><span>Normal demo</span><strong><?= e((string) $report['summary']['normal']) ?></strong></div>
+            <div><span>Perlu tinjauan</span><strong><?= e((string) $report['summary']['indication']) ?></strong></div>
+            <div><span>Skrining tanpa flag</span><strong><?= e((string) $report['summary']['normal']) ?></strong></div>
+            <div><span>Jadwal imunisasi</span><strong><?= e((string) $report['immunization_summary']['total']) ?></strong></div>
         </div>
 
-        <p class="print-disclaimer">Hasil pada laporan ini merupakan simulasi akademik IF-ELSE dan bukan diagnosis klinis.</p>
+        <p class="print-disclaimer">Skrining memakai tabel LMS WHO 2006. Hasil bukan diagnosis klinis.</p>
 
         <?php if ($report['rows'] === []): ?>
             <p>Tidak ada data pengukuran pada periode ini.</p>
@@ -66,7 +68,8 @@ require __DIR__ . '/../../partials/header.php';
                         <th>Usia</th>
                         <th>BB</th>
                         <th>TB</th>
-                        <th>Hasil demo</th>
+                        <th>Status TB/U</th>
+                        <th>Z-score TB/U | BB/U | BB/TB</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -82,6 +85,43 @@ require __DIR__ . '/../../partials/header.php';
                         <td><?= e((string) $row['berat_badan_kg']) ?></td>
                         <td><?= e((string) $row['tinggi_badan_cm']) ?></td>
                         <td><?= e((string) ($row['status_stunting'] ?? '-')) ?></td>
+                        <td>
+                            <?= e((string) ($row['tb_u_zscore'] ?? '-')) ?> |
+                            <?= e((string) ($row['bb_u_zscore'] ?? '-')) ?> |
+                            <?= e((string) ($row['bb_tb_zscore'] ?? '-')) ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
+
+        <h2>Rekap jadwal imunisasi balita</h2>
+        <?php if ($report['immunization_rows'] === []): ?>
+            <p>Tidak ada jadwal imunisasi pada periode ini.</p>
+        <?php else: ?>
+            <table class="print-table">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Kode balita</th>
+                        <th>Nama balita</th>
+                        <th>Kode imunisasi</th>
+                        <th>Jenis imunisasi</th>
+                        <th>Usia target</th>
+                        <th>Tanggal jadwal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($report['immunization_rows'] as $index => $row): ?>
+                    <tr>
+                        <td><?= $index + 1 ?></td>
+                        <td><?= e($row['kode_balita']) ?></td>
+                        <td><?= e($row['nama_balita']) ?></td>
+                        <td><?= e($row['kode_imunisasi']) ?></td>
+                        <td><?= e($row['nama_imunisasi']) ?></td>
+                        <td><?= e($row['usia_target']) ?></td>
+                        <td><?= e(format_date_id((string) $row['tanggal_jadwal'])) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

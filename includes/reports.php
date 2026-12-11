@@ -58,6 +58,7 @@ function fetch_monthly_report(string $month): array
                 t.berat_badan_kg, t.tinggi_badan_cm, t.jenis_pengukuran,
                 b.id_balita, b.kode_balita, b.nama_balita, b.jenis_kelamin,
                 b.nama_wali,
+                h.tb_u_zscore, h.bb_u_zscore, h.bb_tb_zscore,
                 h.status_stunting, h.status_gizi, h.perlu_tinjauan, h.review_status
          FROM timbangan_bulanan t
          INNER JOIN data_balita b ON b.id_balita = t.id_balita
@@ -74,6 +75,24 @@ function fetch_monthly_report(string $month): array
     ]);
     $rows = $statement->fetchAll();
 
+    $immunizationStatement = db()->prepare(
+        'SELECT a.usia_target, a.tanggal_jadwal,
+                b.id_balita, b.kode_balita, b.nama_balita,
+                j.kode_imunisasi, j.nama_imunisasi
+         FROM jadwal_imunisasi_balita a
+         INNER JOIN data_balita b ON b.id_balita = a.id_balita
+         INNER JOIN jenis_imunisasi j ON j.id_jenis_imunisasi = a.id_jenis_imunisasi
+         WHERE b.id_posyandu = :id_posyandu
+           AND a.tanggal_jadwal BETWEEN :start_date AND :end_date
+         ORDER BY a.tanggal_jadwal ASC, b.nama_balita ASC, j.nama_imunisasi ASC'
+    );
+    $immunizationStatement->execute([
+        'id_posyandu' => current_posyandu_id(),
+        'start_date'  => $bounds['start'],
+        'end_date'    => $bounds['end'],
+    ]);
+    $immunizationRows = $immunizationStatement->fetchAll();
+
     $summary = [
         'total'          => count($rows),
         'children'       => count(array_unique(array_map(
@@ -86,11 +105,9 @@ function fetch_monthly_report(string $month): array
     ];
 
     foreach ($rows as $row) {
-        $status = (string) ($row['status_stunting'] ?? '');
-
-        if ($status === 'demo_indikasi_stunting') {
+        if ((int) ($row['perlu_tinjauan'] ?? 0) === 1) {
             $summary['indication']++;
-        } elseif ($status === 'demo_tidak_ada_indikasi') {
+        } elseif (is_numeric($row['tb_u_zscore'] ?? null)) {
             $summary['normal']++;
         } else {
             $summary['uncalculated']++;
@@ -103,6 +120,14 @@ function fetch_monthly_report(string $month): array
         'start'  => $bounds['start'],
         'end'    => $bounds['end'],
         'rows'   => $rows,
+        'immunization_rows' => $immunizationRows,
         'summary' => $summary,
+        'immunization_summary' => [
+            'total' => count($immunizationRows),
+            'children' => count(array_unique(array_map(
+                static fn (array $row): string => (string) $row['id_balita'],
+                $immunizationRows
+            ))),
+        ],
     ];
 }

@@ -29,3 +29,4 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/children.php';
 require_once __DIR__ . '/assessment.php';
 require_once __DIR__ . '/reports.php';
+require_once __DIR__ . '/immunization.php';

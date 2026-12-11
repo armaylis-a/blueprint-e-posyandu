@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require();
+auth_require_role('kader');
 
 $measurements = [];
 $databaseReady = true;
@@ -12,7 +13,8 @@ try {
     $statement = db()->prepare(
         'SELECT t.id_timbangan, t.tgl_periksa, t.umur_bulan, t.berat_badan_kg,
                 t.tinggi_badan_cm, t.jenis_pengukuran, b.id_balita, b.kode_balita,
-                b.nama_balita, h.status_stunting, h.review_status
+                b.nama_balita, h.tb_u_zscore, h.bb_u_zscore, h.bb_tb_zscore,
+                h.status_stunting, h.status_gizi, h.review_status
          FROM timbangan_bulanan t
          INNER JOIN data_balita b ON b.id_balita = t.id_balita
          LEFT JOIN hasil_antropometri h ON h.id_timbangan = t.id_timbangan
@@ -47,7 +49,7 @@ require __DIR__ . '/../../partials/header.php';
 <?php endif; ?>
 
 <section class="notice-panel" style="margin-bottom: 1.5rem;">
-    <strong>Catatan Sistem:</strong> Penilaian kondisi gizi pada versi MVP ini menggunakan logika penilaian sementara dan akan disempurnakan dengan standar Z-Score WHO/Kemenkes pada tahap pengembangan selanjutnya.
+<strong>Catatan skrining:</strong> Klasifikasi memakai standar antropometri WHO 2006. Hasil bukan diagnosis; tindak lanjut perlu dikonfirmasi tenaga kesehatan.
 </section>
 
 <section class="panel">
@@ -75,7 +77,8 @@ require __DIR__ . '/../../partials/header.php';
                         <th>Berat</th>
                         <th>Tinggi</th>
                         <th>Metode</th>
-                        <th>Status</th>
+                        <th>Skrining TB/U · BB/U · BB/TB</th>
+                        <th>Z-score TB/U | BB/U | BB/TB</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -88,11 +91,11 @@ require __DIR__ . '/../../partials/header.php';
 
                     // Pemetaan status gizi
                     $rawStatus = (string)($item['status_stunting'] ?? '');
-                    if ($rawStatus === 'demo_indikasi_stunting' || $rawStatus === 'Indikasi demo') {
-                        $statusLabel = 'Indikasi Stunting';
+                    if (in_array($rawStatus, ['sangat_pendek', 'pendek'], true)) {
+                        $statusLabel = 'Perlu tinjauan';
                         $statusClass = 'status-review';
-                    } elseif ($rawStatus === 'demo_tidak_ada_indikasi' || $rawStatus === 'Normal demo') {
-                        $statusLabel = 'Normal';
+                    } elseif ($rawStatus !== '') {
+                        $statusLabel = who_indicator_label($rawStatus);
                         $statusClass = 'status-done';
                     } else {
                         $statusLabel = $rawStatus ?: '-';
@@ -146,6 +149,15 @@ require __DIR__ . '/../../partials/header.php';
                             <span class="status <?= $statusClass ?>">
                                 <?= e($statusLabel) ?>
                             </span>
+                            <br><small>BB/U: <?= is_numeric($item['bb_u_zscore'] ?? null) ? e(who_indicator_label(classify_who_indicator((float) $item['bb_u_zscore'], 'weight_for_age'))) : 'Belum dihitung' ?></small>
+                            <br><small>BB/TB: <?= e(who_indicator_label((string) ($item['status_gizi'] ?? 'Belum dihitung'))) ?></small>
+                        </td>
+                        <td>
+                            <?= is_numeric($item['tb_u_zscore'] ?? null) ? number_format((float) $item['tb_u_zscore'], 2) : '-' ?>
+                            |
+                            <?= is_numeric($item['bb_u_zscore'] ?? null) ? number_format((float) $item['bb_u_zscore'], 2) : '-' ?>
+                            |
+                            <?= is_numeric($item['bb_tb_zscore'] ?? null) ? number_format((float) $item['bb_tb_zscore'], 2) : '-' ?>
                         </td>
                         <td>
                             <div class="table-actions">

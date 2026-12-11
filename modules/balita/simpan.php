@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require();
-auth_require_role('kader', 'supervisor', 'admin');
+auth_require_role('kader', 'bidan');
 
 if (!is_post()) {
     http_response_code(405);

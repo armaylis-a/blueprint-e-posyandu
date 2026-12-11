@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `username` VARCHAR(60) NOT NULL,
   `password_hash` VARCHAR(255) NOT NULL,
   `nama_lengkap` VARCHAR(100) NOT NULL,
-  `role` ENUM('kader', 'supervisor', 'admin') NOT NULL DEFAULT 'kader',
+  `role` ENUM('kader', 'bidan', 'supervisor', 'admin') NOT NULL DEFAULT 'kader',
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `last_login_at` DATETIME NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -186,6 +186,85 @@ CREATE TABLE IF NOT EXISTS `hasil_antropometri` (
   CONSTRAINT `chk_hasil_review` CHECK (`perlu_tinjauan` IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `jenis_imunisasi` (
+  `id_jenis_imunisasi` SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `kode_imunisasi` VARCHAR(30) NOT NULL,
+  `nama_imunisasi` VARCHAR(100) NOT NULL,
+  `keterangan` VARCHAR(255) NULL COMMENT 'Rentang usia pemberian vaksin, misalnya 0-7 hari',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_jenis_imunisasi`),
+  UNIQUE KEY `uq_jenis_imunisasi_kode` (`kode_imunisasi`),
+  CONSTRAINT `chk_jenis_imunisasi_active` CHECK (`is_active` IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `jadwal_imunisasi` (
+  `id_jadwal_imunisasi` SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id_jenis_imunisasi` SMALLINT UNSIGNED NOT NULL,
+  `nomor_dosis` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  `umur_target_bulan` TINYINT UNSIGNED NOT NULL,
+  `keterangan` VARCHAR(255) NULL,
+  `sumber_rujukan` VARCHAR(255) NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_jadwal_imunisasi`),
+  UNIQUE KEY `uq_jadwal_imunisasi_dosis` (`id_jenis_imunisasi`, `nomor_dosis`),
+  KEY `idx_jadwal_imunisasi_umur` (`umur_target_bulan`),
+  CONSTRAINT `fk_jadwal_imunisasi_jenis`
+    FOREIGN KEY (`id_jenis_imunisasi`) REFERENCES `jenis_imunisasi` (`id_jenis_imunisasi`)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT `chk_jadwal_imunisasi_age`
+    CHECK (`umur_target_bulan` >= 0 AND `umur_target_bulan` <= 60),
+  CONSTRAINT `chk_jadwal_imunisasi_active` CHECK (`is_active` IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `riwayat_imunisasi` (
+  `id_riwayat_imunisasi` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id_balita` INT UNSIGNED NOT NULL,
+  `id_jadwal_imunisasi` SMALLINT UNSIGNED NOT NULL,
+  `tanggal_pemberian` DATE NOT NULL,
+  `catatan` VARCHAR(255) NULL,
+  `created_by_user_id` INT UNSIGNED NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_riwayat_imunisasi`),
+  UNIQUE KEY `uq_riwayat_imunisasi_balita_dosis` (`id_balita`, `id_jadwal_imunisasi`),
+  KEY `idx_riwayat_imunisasi_tanggal` (`tanggal_pemberian`),
+  CONSTRAINT `fk_riwayat_imunisasi_balita`
+    FOREIGN KEY (`id_balita`) REFERENCES `data_balita` (`id_balita`)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT `fk_riwayat_imunisasi_jadwal`
+    FOREIGN KEY (`id_jadwal_imunisasi`) REFERENCES `jadwal_imunisasi` (`id_jadwal_imunisasi`)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT `fk_riwayat_imunisasi_user`
+    FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`id_user`)
+    ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `jadwal_imunisasi_balita` (
+  `id_jadwal_balita` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id_balita` INT UNSIGNED NOT NULL,
+  `id_jenis_imunisasi` SMALLINT UNSIGNED NOT NULL,
+  `usia_target` VARCHAR(50) NOT NULL,
+  `tanggal_jadwal` DATE NOT NULL,
+  `created_by_user_id` INT UNSIGNED NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_jadwal_balita`),
+  UNIQUE KEY `uq_jadwal_imunisasi_balita_jenis` (`id_balita`, `id_jenis_imunisasi`),
+  KEY `idx_jadwal_imunisasi_balita_tanggal` (`tanggal_jadwal`),
+  CONSTRAINT `fk_jadwal_imunisasi_balita_child`
+    FOREIGN KEY (`id_balita`) REFERENCES `data_balita` (`id_balita`)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT `fk_jadwal_imunisasi_balita_jenis`
+    FOREIGN KEY (`id_jenis_imunisasi`) REFERENCES `jenis_imunisasi` (`id_jenis_imunisasi`)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT `fk_jadwal_imunisasi_balita_user`
+    FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`id_user`)
+    ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `audit_logs` (
   `id_audit` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `id_posyandu` SMALLINT UNSIGNED NOT NULL,
@@ -209,8 +288,7 @@ CREATE TABLE IF NOT EXISTS `audit_logs` (
 
 -- Query laporan produksi sebaiknya menggunakan rentang tanggal, bukan hanya bulan.
 
--- Tampilan ringkas untuk kebutuhan demo. Nilai z-score demo sengaja NULL
--- karena tabel LMS/WHO resmi belum dimasukkan pada MVP akademik.
+-- Tampilan ringkas untuk kebutuhan demo dan pencatatan skrining.
 CREATE OR REPLACE VIEW `v_demo_timbangan` AS
 SELECT
   b.kode_balita,
@@ -235,4 +313,4 @@ WHERE t.deleted_at IS NULL;
 -- - SELECT/INSERT/SELECT/UPDATE harus menggunakan prepared statement.
 -- - umur_bulan harus dihitung dari tgl_lahir dan tgl_periksa di server.
 -- - id_balita harus diverifikasi terhadap id_posyandu milik pengguna.
--- - status_gizi pada MVP hanya demonstrasi dan bukan diagnosis klinis.
+-- - status_gizi dari LMS WHO adalah skrining dan bukan diagnosis klinis.

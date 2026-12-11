@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require();
+auth_require_role('kader', 'bidan');
 
 $idValue = request_string($_GET, 'id', 12);
 $childId = ctype_digit($idValue) ? (int) $idValue : 0;
@@ -21,7 +22,8 @@ try {
     $statement = db()->prepare(
         'SELECT t.id_timbangan, t.tgl_periksa, t.umur_bulan,
                 t.berat_badan_kg, t.tinggi_badan_cm, t.jenis_pengukuran,
-                h.status_stunting, h.status_gizi, h.review_status, h.perlu_tinjauan
+                h.status_stunting, h.status_gizi, h.review_status, h.perlu_tinjauan,
+                h.tb_u_zscore, h.bb_u_zscore, h.bb_tb_zscore
          FROM timbangan_bulanan t
          LEFT JOIN hasil_antropometri h ON h.id_timbangan = t.id_timbangan
          WHERE t.id_balita = :id_balita AND t.deleted_at IS NULL
@@ -104,13 +106,15 @@ require __DIR__ . '/../../partials/header.php';
             <p class="eyebrow">RIWAYAT</p>
             <h2>Pengukuran berat dan tinggi</h2>
         </div>
-        <span class="status status-planned">Modul timbangan segera hadir</span>
+        <?php if ((auth_user()['role'] ?? '') === 'kader'): ?>
+            <a class="button button-primary button-small" href="<?= e(app_url('modules/timbangan/form.php?id_balita=' . $childId)) ?>">Input Timbangan</a>
+        <?php endif; ?>
     </div>
 
     <?php if ($measurements === []): ?>
         <div class="empty-state-box">
             <strong>Belum ada pengukuran.</strong>
-            <p>Riwayat timbangan akan tampil setelah modul pengukuran tersedia.</p>
+            <p>Riwayat pengukuran balita belum tersedia.</p>
         </div>
     <?php else: ?>
         <div class="table-wrap">
@@ -122,7 +126,8 @@ require __DIR__ . '/../../partials/header.php';
                         <th>Berat</th>
                         <th>Tinggi</th>
                         <th>Metode</th>
-                        <th>Status demo</th>
+                        <th>Skrining TB/U</th>
+                        <th>Z-score TB/U | BB/U | BB/TB</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -134,13 +139,22 @@ require __DIR__ . '/../../partials/header.php';
                         <td><?= e((string) $measurement['tinggi_badan_cm']) ?> cm</td>
                         <td><?= e($measurement['jenis_pengukuran'] === 'panjang_baring' ? 'Panjang berbaring' : 'Tinggi berdiri') ?></td>
                         <td>
-                            <?php if ((string) ($measurement['status_stunting'] ?? '') === 'demo_indikasi_stunting'): ?>
-                                <span class="status status-review">Indikasi demo</span>
+                            <?php if (in_array((string) ($measurement['status_stunting'] ?? ''), ['sangat_pendek', 'pendek'], true)): ?>
+                                <span class="status status-review"><?= e(who_indicator_label((string) $measurement['status_stunting'])) ?></span>
                             <?php elseif ((string) ($measurement['status_stunting'] ?? '') !== ''): ?>
-                                <span class="status status-done">Normal demo</span>
+                                <span class="status status-done"><?= e(who_indicator_label((string) $measurement['status_stunting'])) ?></span>
                             <?php else: ?>
                                 <span class="status status-planned">Belum dihitung</span>
                             <?php endif; ?>
+                            <br><small>BB/U: <?= is_numeric($measurement['bb_u_zscore'] ?? null) ? e(who_indicator_label(classify_who_indicator((float) $measurement['bb_u_zscore'], 'weight_for_age'))) : 'Belum dihitung' ?></small>
+                            <br><small>BB/TB: <?= e(who_indicator_label((string) ($measurement['status_gizi'] ?? 'Belum dihitung'))) ?></small>
+                        </td>
+                        <td>
+                            <?= is_numeric($measurement['tb_u_zscore'] ?? null) ? number_format((float) $measurement['tb_u_zscore'], 2) : '-' ?>
+                            |
+                            <?= is_numeric($measurement['bb_u_zscore'] ?? null) ? number_format((float) $measurement['bb_u_zscore'], 2) : '-' ?>
+                            |
+                            <?= is_numeric($measurement['bb_tb_zscore'] ?? null) ? number_format((float) $measurement['bb_tb_zscore'], 2) : '-' ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -152,7 +166,7 @@ require __DIR__ . '/../../partials/header.php';
 
 <section class="notice-panel">
     <strong>Catatan.</strong>
-    Riwayat pengukuran bersifat demonstrasi. Status stunting pada modul ini belum menggunakan z-score WHO/Kemenkes.
+    Hasil skrining memakai tabel LMS WHO 2006; bukan diagnosis dan perlu ditinjau tenaga kesehatan.
 </section>
 
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

@@ -16,7 +16,7 @@ $flash = get_flash();
     <meta name="sw-path" content="<?= e(app_url('sw.js')) ?>">
     <link rel="manifest" href="<?= e(app_url('manifest.json')) ?>">
     <title><?= e($pageTitle) ?> | E-Posyandu</title>
-    <link rel="stylesheet" href="<?= e(app_url('assets/css/style.css')) ?>">
+    <link rel="stylesheet" href="<?= e(app_url('assets/css/style-v2.css')) ?>">
 </head>
 <body class="<?= e($bodyClass ?? '') ?>">
 <div class="app-shell">
@@ -26,8 +26,8 @@ $flash = get_flash();
                 <a class="brand" href="<?= e(app_url('index.php')) ?>" aria-label="Beranda E-Posyandu">
                     <span class="brand-mark">EP</span>
                     <span>
-                        <strong>E-Posyandu</strong>
-                        <small>MVP Akademik · Data Demo</small>
+                        <strong>Posyandu Anggrek</strong>
+                        <small>Sistem Layanan Ibu &amp; Anak</small>
                     </span>
                 </a>
                 <?php if ($currentUser !== null): ?>
@@ -42,9 +42,15 @@ $flash = get_flash();
                 <?php endif; ?>
             </div>
             <nav class="main-nav" aria-label="Navigasi utama">
-                <a href="<?= e(app_url('index.php')) ?>">Dashboard</a>
+                <?php if (($currentUser['role'] ?? '') === 'kader'): ?>
+                    <a href="<?= e(app_url('index.php')) ?>">Dashboard</a>
+                <?php endif; ?>
                 <a href="<?= e(app_url('modules/balita/index.php')) ?>">Data Balita</a>
-                <a href="<?= e(app_url('modules/timbangan/index.php')) ?>">Timbangan</a>
+                <?php if (($currentUser['role'] ?? '') === 'kader'): ?>
+                    <a href="<?= e(app_url('modules/timbangan/index.php')) ?>">Timbangan</a>
+                <?php endif; ?>
+                <a href="<?= e(app_url('modules/imunisasi/jenis.php')) ?>">Jenis Imunisasi</a>
+                <a href="<?= e(app_url('modules/imunisasi/jadwal.php')) ?>">Jadwal Imunisasi</a>
                 <a href="<?= e(app_url('modules/laporan/index.php')) ?>">Laporan</a>
             </nav>
         </header>

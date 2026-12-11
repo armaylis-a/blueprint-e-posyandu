@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require();
+auth_require_role('kader', 'bidan');
 
 $search = request_string($_GET, 'q', 100);
 $status = request_string($_GET, 'status', 20);
@@ -190,7 +191,7 @@ require __DIR__ . '/../../partials/header.php';
                             <div class="table-actions">
                                 <a class="text-action" href="<?= e(app_url('modules/balita/detail.php?id=' . (int) $child['id_balita'])) ?>">Detail</a>
                                 <a class="text-action" href="<?= e(app_url('modules/balita/form.php?id=' . (int) $child['id_balita'])) ?>">Edit</a>
-                                <?php if ($isActive && in_array((string) (auth_user()['role'] ?? ''), ['supervisor', 'admin'], true)): ?>
+                                <?php if ($isActive && in_array((string) (auth_user()['role'] ?? ''), ['kader', 'bidan'], true)): ?>
                                     <form method="post" action="<?= e(app_url('modules/balita/hapus.php')) ?>" class="inline-form">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="id_balita" value="<?= (int) $child['id_balita'] ?>">

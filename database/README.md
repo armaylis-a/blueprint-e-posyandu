@@ -6,6 +6,7 @@ Folder ini berisi skema dan data tiruan untuk tahap **MVP akademik**. Tidak ada 
 
 - `schema.sql` — membuat database `e_posyandu_mvp` dan tabel utama.
 - `seed_demo.sql` — mengisi akun, Posyandu, balita, timbangan, hasil demo, persetujuan sintetis, dan audit log.
+- `who_anthro_2006.csv` — LMS WHO 2006 dan SD-curve untuk tiga indikator antropometri.
 - `reset_demo.sql` — menghapus seluruh isi database MVP dan digunakan sebelum memuat ulang seed.
 
 ## Cara import di XAMPP/phpMyAdmin
@@ -34,21 +35,27 @@ GROUP BY status_stunting;
 
 | Username | Password | Peran |
 |---|---|---|
-| `kader.demo` | `DemoKader123!` | kader |
-| `supervisor.demo` | `DemoSupervisor123!` | supervisor |
+| `tilarsih` | `Tilarsih123!` | kader |
+| `titik` | `Titik123!` | kader |
+| `eka` | `Eka123!` | kader |
+| `isroh` | `Isroh123!` | kader |
+| `bidan.tri` | `BidanTri123!` | bidan |
 
 Password di atas hanya untuk demo lokal. Jangan menggunakan kredensial ini di server publik.
 
 ## Catatan penting tentang stunting
 
-Seed `DEMO-IFELSE` hanya mensimulasikan ambang tinggi dari blueprint:
+Pengukuran baru memakai LMS Standar Pertumbuhan Anak WHO 2006 untuk TB/U, BB/U, dan BB/TB. Dataset CSV diringkas dari tabel XLSX resmi WHO:
 
-- 0–6 bulan: 60 cm;
-- 7–12 bulan: 71 cm;
-- 13–24 bulan: 80 cm;
-- lebih dari 24 bulan: 88 cm.
+- [Length/height-for-age](https://www.who.int/tools/child-growth-standards/standards/length-height-for-age)
+- [Weight-for-age](https://www.who.int/tools/child-growth-standards/standards/weight-for-age)
+- [Weight-for-length/height](https://www.who.int/tools/child-growth-standards/standards/weight-for-length-height)
 
-Data ini **bukan standar klinis resmi** dan tidak boleh dipakai untuk keputusan kesehatan. Sebelum pilot/produksi, ganti dengan standar Kemenkes/WHO yang disetujui, tabel LMS/z-score, validasi metode ukur, serta tinjauan tenaga kesehatan.
+Tabel referensi menggunakan parameter LMS dan SD -3/-2/+2/+3 WHO untuk menghitung z-score, termasuk ekstrapolasi ekor sesuai kurva tabel. Perhitungan adalah skrining, bukan diagnosis klinis. Validasi tenaga kesehatan tetap diperlukan sebelum penggunaan klinis.
+
+Ambang klasifikasi antropometri mengacu pada [Permenkes No. 2 Tahun 2020 tentang Standar Antropometri Anak](https://peraturan.go.id/id/permenkes-no-2-tahun-2020), berstatus berlaku saat verifikasi.
+
+Katalog demo berisi enam baris: HB-0 (0-7 hari), BCG + Polio 1 (1 bulan), DPT/HB 1 + Polio 2 (2 bulan), DPT/HB 2 + Polio 3 (3 bulan), DPT/HB 3 + Polio 4 (4 bulan), dan Campak (9 bulan), sesuai daftar yang diminta. Rentang pada katalog ini bukan pengganti jadwal dosis resmi. Jadwal imunisasi per balita menyimpan jenis, usia target, dan tanggal pilihan; sebelum digunakan untuk pelayanan, verifikasi rentang usia terhadap pedoman Kemenkes dan kebijakan wilayah terkini.
 
 ## Aturan selama pengembangan
 
@@ -56,7 +63,7 @@ Data ini **bukan standar klinis resmi** dan tidak boleh dipakai untuk keputusan 
 - Jangan memasukkan NIK, telepon, alamat, atau data individu nyata.
 - Jangan menyimpan password plaintext.
 - Gunakan prepared statement pada PHP.
-- Hitung `umur_bulan` di server dari `tgl_lahir` dan `tgl_periksa`.
+- Hitung umur di server dari `tgl_lahir` dan `tgl_periksa`.
 - Verifikasi `id_balita` terhadap Posyandu pengguna.
 - Jangan menghapus riwayat pengukuran dengan cascade.
 - Jalankan `reset_demo.sql` hanya pada database demo.
@@ -65,8 +72,8 @@ Data ini **bukan standar klinis resmi** dan tidak boleh dipakai untuk keputusan 
 
 Sebelum memakai data nyata:
 
-1. Ganti `DEMO-IFELSE` dengan standar antropometri resmi dan tabel referensi.
-2. Validasi algoritma dengan tenaga kesehatan.
+1. Validasi algoritma dan reference vector WHO dengan tenaga kesehatan.
+2. Verifikasi dan tinjau berkala jadwal imunisasi Kemenkes/wilayah.
 3. Tambahkan kontrol akses, persetujuan wali, retention, backup, monitoring, dan UAT.
 4. Hapus atau arsipkan seluruh data sintetis sebelum migrasi.
 5. Gunakan migration terpisah; jangan mengedit langsung database produksi.

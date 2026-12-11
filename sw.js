@@ -1,11 +1,11 @@
 /* eslint-env serviceworker */
 
-const CACHE_NAME = 'eposyandu-v1';
+const CACHE_NAME = 'eposyandu-v4';
 const OFFLINE_URL = './offline.html';
 const PRECACHE_URLS = [
     OFFLINE_URL,
     './modules/gizi/index.html',
-    './assets/css/style.css',
+    './assets/css/style-v2.css',
     './assets/js/app.js',
     './assets/images/icon-192.png',
     './assets/images/icon-512.png'

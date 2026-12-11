@@ -13,23 +13,43 @@ USE `e_posyandu_mvp`;
 INSERT IGNORE INTO `posyandu`
   (`id_posyandu`, `kode_posyandu`, `nama_posyandu`, `wilayah`, `is_active`)
 VALUES
-  (1, 'POSYANDU-DEMO-01', 'Posyandu Demo 01', 'Wilayah Demo', 1);
+  (1, 'POSYANDU-DEMO-01', 'Posyandu Anggrek', 'Wilayah Demo', 1);
+UPDATE `posyandu`
+SET `nama_posyandu` = 'Posyandu Anggrek'
+WHERE `id_posyandu` = 1;
 
 -- Password demo (hashed, bukan plaintext):
--- kader.demo      / DemoKader123!
--- supervisor.demo / DemoSupervisor123!
+-- bidan.tri       / BidanTri123!
+-- tilarsih        / Tilarsih123!
+-- titik           / Titik123!
+-- eka             / Eka123!
+-- isroh           / Isroh123!
 INSERT IGNORE INTO `users`
   (`id_user`, `id_posyandu`, `username`, `password_hash`, `nama_lengkap`, `role`, `is_active`)
 VALUES
   (1, 1, 'kader.demo',
    '$2y$10$Z4NrC0GhmobTnB3wKrDKBO5.CxtiArM/J3RQstOneJfCWkvHUrW0S',
-   'Kader Demo', 'kader', 1),
+   'Kader Demo', 'kader', 0),
   (2, 1, 'supervisor.demo',
    '$2y$10$WdL19CNtEvQH5tDe/IgvLOXTFLQUTQz0METjIn02Huj819a06yv5m',
-   'Supervisor Demo', 'supervisor', 1);
+   'Supervisor Demo', 'supervisor', 0),
+  (7, 1, 'bidan.tri',
+   '$2y$10$TIdjhXtpRIzIaVins2XxBeYONLhQpX.V593jalvXRbmA54L95LMRa',
+   'Bidan Tri', 'bidan', 1),
+  (3, 1, 'tilarsih',
+   '$2y$10$ReJaMBrmaDm13C9rtHwGlu9ZeSYbwx7S2jcPgUmMJxlbdEHAqj95W',
+   'Tilarsih', 'kader', 1),
+  (4, 1, 'titik',
+   '$2y$10$juQXS5TXfnA48rwZYN15HeSrgSHTQYVZn9Obm4/JmDRoqpNyJgWSO',
+   'Titik', 'kader', 1),
+  (5, 1, 'eka',
+   '$2y$10$QGrzezgpMNqoOXPDhEluoeWSor5PGrukkmm1Elb40iwuq2VqNQsBq',
+   'Eka', 'kader', 1),
+  (6, 1, 'isroh',
+   '$2y$10$uEPByIZUi/T2lCS7GKhbW.VqseGyhnTwEpmHwmBxMCBtETvWJEAly',
+   'Isroh', 'kader', 1);
 
--- Standar demo. Ini BUKAN standar klinis resmi.
--- Tidak ada tabel LMS/Z-score WHO/Kemenkes pada seed demo ini.
+-- Standar LMS WHO 2006 untuk skrining antropometri balita.
 INSERT IGNORE INTO `standar_antropometri`
   (`id_standar`, `kode_standar`, `versi_standar`, `nama_standar`, `jenis_kelamin`,
    `metode_pengukuran`, `umur_min_bulan`, `umur_max_bulan`, `z_score_threshold`,
@@ -37,7 +57,29 @@ INSERT IGNORE INTO `standar_antropometri`
 VALUES
   (1, 'DEMO-IFELSE', '1.0', 'Demo threshold IF-ELSE (bukan klinis)', 'ALL',
    'DEMO_IFELSE', 0.00, 60.00, NULL, 1,
-   'Hanya simulasi akademik. Ganti dengan standar resmi dan tabel LMS sebelum pilot/produksi.');
+   'Data lama untuk kompatibilitas riwayat demo; bukan skrining WHO.'),
+  (2, 'WHO-2006-LMS', '2006', 'WHO Child Growth Standards LMS', 'ALL',
+   'WHO_LMS', 0.00, 60.00, NULL, 0,
+   'Tabel LMS WHO 2006; skrining, bukan diagnosis klinis.');
+
+INSERT INTO `jenis_imunisasi`
+  (`id_jenis_imunisasi`, `kode_imunisasi`, `nama_imunisasi`, `keterangan`, `is_active`)
+VALUES
+  (1, 'HB0', 'Hepatitis B (HB-0)', '0-7 hari', 1),
+  (2, 'BCG_POLIO1', 'BCG + Polio 1', '1 bulan', 1),
+  (3, 'DPT_HB1_POLIO2', 'DPT/HB 1 + Polio 2', '2 bulan', 1),
+  (4, 'DPT_HB2_POLIO3', 'DPT/HB 2 + Polio 3', '3 bulan', 1),
+  (5, 'DPT_HB3_POLIO4', 'DPT/HB 3 + Polio 4', '4 bulan', 1),
+  (6, 'CAMPAK', 'Campak', '9 bulan', 1)
+ON DUPLICATE KEY UPDATE
+  `kode_imunisasi` = VALUES(`kode_imunisasi`),
+  `nama_imunisasi` = VALUES(`nama_imunisasi`),
+  `keterangan` = VALUES(`keterangan`),
+  `is_active` = VALUES(`is_active`);
+
+UPDATE `jenis_imunisasi`
+SET `is_active` = 0
+WHERE `kode_imunisasi` IN ('IPV', 'MR', 'JE');
 
 -- Balita demo. Tidak ada NIK, telepon, alamat, atau data individu nyata.
 INSERT IGNORE INTO `data_balita`
@@ -81,27 +123,29 @@ VALUES
   (7, 7, '2025-06-12',  6.00,  6.80, 61.00, 'panjang_baring', 'demo', 'Data demo; perlu tinjauan.', 1),
   (8, 8, '2025-07-08', 36.00, 12.00, 86.00, 'tinggi_berdiri', 'demo', 'Data demo; perlu tinjauan.', 1);
 
--- Hasil demo. Status ini sengaja memakai threshold demo, bukan z-score klinis.
-INSERT IGNORE INTO `hasil_antropometri`
+-- Hasil antropometri sintetis dari LMS WHO 2006; tetap bukan diagnosis klinis.
+INSERT INTO `hasil_antropometri`
   (`id_timbangan`, `id_standar`, `tb_u_zscore`, `bb_u_zscore`, `bb_tb_zscore`,
    `status_stunting`, `status_gizi`, `perlu_tinjauan`, `review_status`, `catatan`)
 VALUES
-  (1, 1, NULL, NULL, NULL, 'demo_tidak_ada_indikasi', 'demo_normal', 0, 'pending',
-   'Contoh hasil simulasi; bukan diagnosis.'),
-  (2, 1, NULL, NULL, NULL, 'demo_indikasi_stunting', 'demo_perlu_evaluasi', 1, 'needs_review',
-   'Contoh hasil simulasi; bukan diagnosis.'),
-  (3, 1, NULL, NULL, NULL, 'demo_indikasi_stunting', 'demo_perlu_evaluasi', 1, 'needs_review',
-   'Contoh hasil simulasi; bukan diagnosis.'),
-  (4, 1, NULL, NULL, NULL, 'demo_tidak_ada_indikasi', 'demo_normal', 0, 'pending',
-   'Contoh hasil simulasi; bukan diagnosis.'),
-  (5, 1, NULL, NULL, NULL, 'demo_tidak_ada_indikasi', 'demo_normal', 0, 'pending',
-   'Contoh hasil simulasi; bukan diagnosis.'),
-  (6, 1, NULL, NULL, NULL, 'demo_indikasi_stunting', 'demo_perlu_evaluasi', 1, 'needs_review',
-   'Contoh hasil simulasi; bukan diagnosis.'),
-  (7, 1, NULL, NULL, NULL, 'demo_tidak_ada_indikasi', 'demo_normal', 0, 'pending',
-   'Contoh hasil simulasi; bukan diagnosis.'),
-  (8, 1, NULL, NULL, NULL, 'demo_indikasi_stunting', 'demo_perlu_evaluasi', 1, 'needs_review',
-   'Contoh hasil simulasi; bukan diagnosis.');
+  (1, 2, -2.333, -0.874, 0.468, 'pendek', 'gizi_baik', 1, 'needs_review', 'Skrining WHO 2006; bukan diagnosis.'),
+  (2, 2, -2.153, -0.929, 0.206, 'pendek', 'gizi_baik', 1, 'needs_review', 'Skrining WHO 2006; bukan diagnosis.'),
+  (3, 2, -4.482, -2.496, 1.189, 'sangat_pendek', 'risiko_gizi_lebih', 1, 'needs_review', 'Skrining WHO 2006; bukan diagnosis.'),
+  (4, 2, -1.328, -0.496, 0.308, 'normal', 'gizi_baik', 0, 'pending', 'Skrining WHO 2006; bukan diagnosis.'),
+  (5, 2, -1.153, -1.153, -0.816, 'normal', 'gizi_baik', 0, 'pending', 'Skrining WHO 2006; bukan diagnosis.'),
+  (6, 2, -2.395, -0.730, 0.723, 'pendek', 'gizi_baik', 1, 'needs_review', 'Skrining WHO 2006; bukan diagnosis.'),
+  (7, 2, -3.080, -1.385, 0.976, 'sangat_pendek', 'gizi_baik', 1, 'needs_review', 'Skrining WHO 2006; bukan diagnosis.'),
+  (8, 2, -2.378, -1.137, 0.336, 'pendek', 'gizi_baik', 1, 'needs_review', 'Skrining WHO 2006; bukan diagnosis.')
+ON DUPLICATE KEY UPDATE
+  `id_standar` = VALUES(`id_standar`),
+  `tb_u_zscore` = VALUES(`tb_u_zscore`),
+  `bb_u_zscore` = VALUES(`bb_u_zscore`),
+  `bb_tb_zscore` = VALUES(`bb_tb_zscore`),
+  `status_stunting` = VALUES(`status_stunting`),
+  `status_gizi` = VALUES(`status_gizi`),
+  `perlu_tinjauan` = VALUES(`perlu_tinjauan`),
+  `review_status` = VALUES(`review_status`),
+  `catatan` = VALUES(`catatan`);
 
 -- Contoh audit log untuk mendemonstrasikan jejak perubahan.
 INSERT IGNORE INTO `audit_logs`

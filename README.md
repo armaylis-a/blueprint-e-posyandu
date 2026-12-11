@@ -6,7 +6,7 @@ Aplikasi web-mobile berbasis PHP Native, MySQL/MariaDB, CSS responsif, dan PWA u
 
 ## Fitur yang sudah tersedia
 
-- Login kader/supervisor berbasis session.
+- Login kader/bidan berbasis session dengan pembatasan menu dan route per peran.
 - Password disimpan sebagai hash bcrypt (`password_hash`).
 - Prepared statement PDO untuk query akun.
 - Regenerasi session ID setelah login.
@@ -15,11 +15,13 @@ Aplikasi web-mobile berbasis PHP Native, MySQL/MariaDB, CSS responsif, dan PWA u
 - Rate limit login sederhana per session untuk demo.
 - Dashboard terlindungi dengan pemeriksaan session.
 - CRUD data balita: daftar, pencarian, tambah, edit, detail, dan arsip soft delete.
-- Input timbangan dengan perhitungan usia server-side dan assessor demo IF-ELSE.
-- Laporan bulanan dengan filter periode, ringkasan, tampilan cetak, dan ekspor CSV.
+- Input timbangan kader dengan perhitungan usia server-side dan skrining LMS WHO 2006 (TB/U, BB/U, BB/TB).
+- Katalog jenis imunisasi dan jadwal per balita dengan usia target pilihan serta tanggal kalender.
+- Laporan bulanan pengukuran dan rekap jadwal imunisasi per balita, termasuk tampilan cetak dan ekspor CSV.
 - PWA installable dengan halaman offline khusus informasi gizi/MPASI.
 - Service Worker hanya meng-cache aset publik; halaman PHP/API tidak di-cache.
 - Validasi server-side, prepared statement, CSRF, RBAC, dan audit log untuk perubahan data.
+- Kader mendapat akses seluruh modul; bidan mendapat akses kelola balita, jenis/jadwal imunisasi, dan laporan.
 - Tampilan responsif untuk desktop dan ponsel.
 - Database, seed, reset, dan dokumentasi pada folder `database/`.
 
@@ -90,12 +92,25 @@ Jangan menyimpan kredensial production di dalam file PHP atau repository.
 
 | Username | Password | Peran |
 |---|---|---|
-| `kader.demo` | `DemoKader123!` | kader |
-| `supervisor.demo` | `DemoSupervisor123!` | supervisor |
+| `tilarsih` | `Tilarsih123!` | kader |
+| `titik` | `Titik123!` | kader |
+| `eka` | `Eka123!` | kader |
+| `isroh` | `Isroh123!` | kader |
+| `bidan.tri` | `BidanTri123!` | bidan |
 
-## Catatan stunting
+## Skrining pertumbuhan
 
-Seed `DEMO-IFELSE` hanya mensimulasikan ambang tinggi dari blueprint. Status `demo_indikasi_stunting` dan `demo_normal` **bukan diagnosis klinis**. Sebelum pilot atau produksi, ganti dengan standar antropometri resmi, tabel LMS/z-score, validasi metode ukur, dan persetujuan tenaga kesehatan.
+Perhitungan memakai LMS dan tabel referensi WHO Child Growth Standards 2006 untuk panjang/tinggi-untuk-usia, berat-untuk-usia, serta berat-untuk-panjang/tinggi. Dataset ringkas tersedia di `database/who_anthro_2006.csv`; sumber dan indikatornya dicantumkan di `database/README.md`.
+
+Hasil adalah skrining, **bukan diagnosis klinis**. Perlu validasi perhitungan dan tindak lanjut oleh tenaga kesehatan sebelum penggunaan klinis.
+
+## Jadwal imunisasi
+
+Pilih balita, jenis imunisasi, usia target dari katalog, dan tanggal jadwal melalui kalender. Jadwal ditampilkan per balita dan masuk ke rekap laporan sesuai bulan tanggal jadwal. Rentang usia katalog tetap perlu diverifikasi tenaga kesehatan sebelum dipakai untuk pelayanan.
+
+## Laporan imunisasi
+
+Laporan bulanan merangkum jadwal imunisasi balita pada bulan terpilih. Rekap tersedia pada halaman laporan, cetak, dan ekspor CSV.
 
 ## PWA dan offline
 
@@ -117,8 +132,8 @@ includes/
   functions.php      # helper output/flash/url
   auth.php           # login, CSRF, authorization
   children.php       # validasi dan operasi domain balita
-  assessment.php     # usia dan assessor demo
-  reports.php        # query laporan bulanan
+  assessment.php     # usia, WHO LMS, dan klasifikasi skrining
+  reports.php        # query laporan bulanan dan imunisasi
 partials/
   header.php
   footer.php
@@ -135,18 +150,22 @@ modules/balita/
 modules/timbangan/
   index.php          # riwayat timbangan
   form.php           # input pengukuran
-  simpan.php         # validasi, simpan, assessor demo
+  simpan.php         # validasi, simpan, skrining WHO
+modules/imunisasi/
+  jenis.php          # katalog jenis imunisasi
+  jadwal.php         # jadwal imunisasi per balita
 modules/laporan/
-  index.php          # laporan bulanan dan filter periode
+  index.php          # laporan bulanan dan rekap imunisasi
   cetak.php          # tampilan cetak/PDF dari browser
   ekspor.php         # ekspor CSV aman
 modules/gizi/
   index.html         # panduan MPASI offline
 assets/js/app.js       # tombol cetak dan registrasi Service Worker
 assets/images/         # ikon PWA
-assets/css/style.css
+assets/css/style-v2.css
 tests/
   validate_mvp.php   # validasi database/seed
+  test_assessment.php # tes domain perhitungan WHO
   README.md          # test plan
 docs/
   DEPLOYMENT.md
@@ -161,7 +180,7 @@ logout.php
 
 ## Langkah berikutnya
 
-1. Ganti assessor demo dengan standar WHO/Kemenkes tervalidasi.
-2. Jalankan test plan, security review, dan UAT.
-3. Siapkan backup, monitoring, staging, dan rollback.
-4. Jika diperlukan, tambahkan sinkronisasi offline untuk input data.
+1. Validasi perhitungan WHO dan alur tindak lanjut bersama tenaga kesehatan.
+2. Isi jadwal dosis dari pedoman Kemenkes/wilayah terkini dan tinjau berkala.
+3. Jalankan test plan, security review, dan UAT.
+4. Siapkan backup, monitoring, staging, dan rollback.

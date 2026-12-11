@@ -46,7 +46,7 @@ manifest.json
 sw.js
 offline.html
 modules/gizi/index.html
-assets/css/style.css
+assets/css/style-v2.css
 assets/js/app.js
 assets/images/icon-192.png
 assets/images/icon-512.png
@@ -88,7 +88,8 @@ Pantau:
 
 ## 8. Blocker sebelum produksi
 
-- Ganti `DEMO-IFELSE` dengan standar dan reference vector resmi.
+- Validasi reference vector WHO LMS dan seluruh alur skrining bersama tenaga kesehatan.
+- Isi dan verifikasi jadwal imunisasi berdasarkan pedoman Kemenkes/wilayah yang berlaku.
 - Dapatkan persetujuan tenaga kesehatan.
 - Implementasikan password reset/MFA sesuai kebutuhan.
 - Review privasi, persetujuan, retensi, dan permintaan pihak data.

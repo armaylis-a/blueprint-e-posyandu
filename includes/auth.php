@@ -102,7 +102,7 @@ function auth_login(string $username, string $password): array
     $statement = db()->prepare(
         'SELECT id_user, id_posyandu, username, password_hash, nama_lengkap, role
          FROM users
-         WHERE username = :username AND is_active = 1
+         WHERE username = :username AND is_active = 1 AND role IN (\'kader\', \'bidan\')
          LIMIT 1'
     );
     $statement->execute(['username' => $username]);

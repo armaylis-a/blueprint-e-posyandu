@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require();
+auth_require_role('kader', 'bidan');
 
 $idValue = request_string($_GET, 'id', 12);
 $childId = ctype_digit($idValue) ? (int) $idValue : 0;
