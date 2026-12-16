@@ -16,7 +16,7 @@ $flash = get_flash();
     <meta name="sw-path" content="<?= e(app_url('sw.js')) ?>">
     <link rel="manifest" href="<?= e(app_url('manifest.json')) ?>">
     <title><?= e($pageTitle) ?> | E-Posyandu</title>
-    <link rel="stylesheet" href="<?= e(app_url('assets/css/style-v2.css')) ?>">
+    <link rel="stylesheet" href="<?= e(app_url('assets/css/style-v2.css?v=2')) ?>">
 </head>
 <body class="<?= e($bodyClass ?? '') ?>">
 <div class="app-shell<?= $showNavigation ? ' app-shell-with-navigation' : '' ?>">
