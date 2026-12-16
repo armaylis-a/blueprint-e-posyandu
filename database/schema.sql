@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `password_hash` VARCHAR(255) NOT NULL,
   `nama_lengkap` VARCHAR(100) NOT NULL,
   `role` ENUM('kader', 'bidan', 'supervisor', 'admin') NOT NULL DEFAULT 'kader',
+  `jabatan` ENUM('ketua', 'anggota') NULL DEFAULT 'anggota',
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `last_login_at` DATETIME NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

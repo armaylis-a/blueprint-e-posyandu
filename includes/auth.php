@@ -46,6 +46,24 @@ function auth_check(): bool
         return false;
     }
 
+    $accountStatement = db()->prepare(
+        'SELECT role, jabatan, is_active
+         FROM users
+         WHERE id_user = :id_user
+         LIMIT 1'
+    );
+    $accountStatement->execute(['id_user' => (int) ($user['id_user'] ?? 0)]);
+    $account = $accountStatement->fetch();
+    if (!is_array($account) || (int) $account['is_active'] !== 1) {
+        auth_logout();
+        return false;
+    }
+
+    $_SESSION['auth_user']['role'] = (string) $account['role'];
+    $_SESSION['auth_user']['jabatan'] = $account['jabatan'] === null
+        ? null
+        : (string) $account['jabatan'];
+    $_SESSION['jabatan'] = $_SESSION['auth_user']['jabatan'];
     $_SESSION['_last_activity'] = time();
 
     return true;
@@ -68,6 +86,23 @@ function auth_require_role(string ...$allowedRoles): void
     if (!in_array($role, $allowedRoles, true)) {
         http_response_code(403);
         exit('Akses ditolak.');
+    }
+}
+
+function auth_user_can_manage_accounts(?array $user = null): bool
+{
+    $user = $user ?? auth_user();
+
+    return ($user['role'] ?? '') === 'kader'
+        && ($user['jabatan'] ?? null) === 'ketua';
+}
+
+function auth_require_account_manager(): void
+{
+    auth_require();
+    if (!auth_user_can_manage_accounts()) {
+        http_response_code(403);
+        exit('Akses kelola akun hanya untuk kader dengan jabatan ketua.');
     }
 }
 
@@ -100,7 +135,7 @@ function auth_login(string $username, string $password): array
 
     $username = trim($username);
     $statement = db()->prepare(
-        'SELECT id_user, id_posyandu, username, password_hash, nama_lengkap, role
+        'SELECT id_user, id_posyandu, username, password_hash, nama_lengkap, role, jabatan
          FROM users
          WHERE username = :username AND is_active = 1 AND role IN (\'kader\', \'bidan\')
          LIMIT 1'
@@ -156,8 +191,10 @@ function auth_login(string $username, string $password): array
         'username'      => (string) $user['username'],
         'nama_lengkap'  => (string) $user['nama_lengkap'],
         'role'          => (string) $user['role'],
+        'jabatan'       => $user['jabatan'] === null ? null : (string) $user['jabatan'],
         'login_at'      => date('c'),
     ];
+    $_SESSION['jabatan'] = $_SESSION['auth_user']['jabatan'];
     $_SESSION['_last_activity'] = time();
 
     return ['ok' => true];

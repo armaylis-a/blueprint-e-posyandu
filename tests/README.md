@@ -21,6 +21,12 @@ Jalankan juga tes domain WHO yang tidak memerlukan database:
 & 'C:\xampp\php\php.exe' tests/test_assessment.php
 ```
 
+Tes otorisasi menu dan halaman kelola akun:
+
+```powershell
+& 'C:\xampp\php\php.exe' tests/test_user_authorization.php
+```
+
 ## Manual smoke test
 
 | ID | Skenario | Expected |
@@ -32,6 +38,10 @@ Jalankan juga tes domain WHO yang tidak memerlukan database:
 | AUTH-04 | Logout | Session berakhir, kembali ke login |
 | AUTH-05 | Kirim form tanpa CSRF | Ditolak |
 | AUTH-06 | Login sebagai akun selain kader/bidan atau tidak aktif | Ditolak; pilihan login hanya menampilkan akun kader/bidan aktif |
+| AUTH-07 | Login sebagai kader ketua | Menu Kelola Akun tampil; halaman dapat dibuka |
+| AUTH-08 | Login sebagai kader anggota atau bidan | Menu Kelola Akun tidak tampil; route kelola akun ditolak dengan HTTP 403 |
+| AUTH-09 | Buat akun kader/bidan | Akun tersimpan dengan hash password, role, dan jabatan yang dipilih |
+| AUTH-10 | Hapus akun sendiri atau ketua aktif terakhir | Ditolak untuk mencegah kehilangan akses ketua |
 | BAL-01 | Tambah kode balita unik | Data tersimpan dan muncul di detail |
 | BAL-02 | Tambah kode duplikat | Ditolak dengan pesan validasi |
 | BAL-03 | Edit data | Perubahan tersimpan |

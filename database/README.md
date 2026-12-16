@@ -6,6 +6,7 @@ Folder ini berisi skema dan data tiruan untuk tahap **MVP akademik**. Tidak ada 
 
 - `schema.sql` — membuat database `e_posyandu_mvp` dan tabel utama.
 - `seed_demo.sql` — mengisi akun, Posyandu, balita, timbangan, hasil demo, persetujuan sintetis, dan audit log.
+- `migrations/20261217_add_users_jabatan.sql` — menambahkan jabatan pengguna pada database yang sudah ada dan menetapkan akun demo `titik` sebagai ketua.
 - `who_anthro_2006.csv` — LMS WHO 2006 dan SD-curve untuk tiga indikator antropometri.
 - `reset_demo.sql` — menghapus seluruh isi database MVP dan digunakan sebelum memuat ulang seed.
 
@@ -14,7 +15,8 @@ Folder ini berisi skema dan data tiruan untuk tahap **MVP akademik**. Tidak ada 
 1. Start **Apache** dan **MySQL** dari XAMPP.
 2. Buka `http://localhost/phpmyadmin`.
 3. Import `database/schema.sql`.
-4. Import `database/seed_demo.sql`.
+4. Jalankan `database/migrations/20261217_add_users_jabatan.sql` pada database `e_posyandu_mvp`. Migration aman dijalankan jika kolom sudah ada.
+5. Import `database/seed_demo.sql`.
 5. Jalankan query verifikasi berikut:
 
 ```sql
@@ -22,7 +24,7 @@ USE e_posyandu_mvp;
 
 SELECT * FROM v_demo_timbangan ORDER BY kode_balita;
 
-SELECT username, role, is_active
+SELECT username, role, jabatan, is_active
 FROM users
 ORDER BY id_user;
 
@@ -33,13 +35,13 @@ GROUP BY status_stunting;
 
 ## Akun demo
 
-| Username | Password | Peran |
+| Username | Password | Role / jabatan |
 |---|---|---|
-| `tilarsih` | `Tilarsih123!` | kader |
-| `titik` | `Titik123!` | kader |
-| `eka` | `Eka123!` | kader |
-| `isroh` | `Isroh123!` | kader |
-| `bidan.tri` | `BidanTri123!` | bidan |
+| `tilarsih` | `Tilarsih123!` | kader · anggota |
+| `titik` | `Titik123!` | kader · ketua |
+| `eka` | `Eka123!` | kader · anggota |
+| `isroh` | `Isroh123!` | kader · anggota |
+| `bidan.tri` | `BidanTri123!` | bidan · anggota |
 
 Password di atas hanya untuk demo lokal. Jangan menggunakan kredensial ini di server publik.
 

@@ -7,6 +7,7 @@ Aplikasi web-mobile berbasis PHP Native, MySQL/MariaDB, CSS responsif, dan PWA u
 ## Fitur yang sudah tersedia
 
 - Login kader/bidan berbasis session dengan pembatasan menu dan route per peran.
+- Kelola akun kader/bidan untuk kader berjabatan ketua; jabatan ketua/anggota disimpan di database dan session.
 - Password disimpan sebagai hash bcrypt (`password_hash`).
 - Prepared statement PDO untuk query akun.
 - Regenerasi session ID setelah login.
@@ -23,6 +24,7 @@ Aplikasi web-mobile berbasis PHP Native, MySQL/MariaDB, CSS responsif, dan PWA u
 - Service Worker hanya meng-cache aset publik; halaman PHP/API tidak di-cache.
 - Validasi server-side, prepared statement, CSRF, RBAC, dan audit log untuk perubahan data.
 - Kader dapat melihat katalog jenis imunisasi dan memakai modul operasional; hanya bidan yang dapat menambah jenis imunisasi. Bidan juga dapat mengelola balita, jadwal imunisasi, dan laporan.
+- Menu Kelola Akun hanya tampil dan dapat diakses oleh kader ketua. Akun demo `titik` menjadi ketua awal; kader anggota dan bidan tidak memiliki akses.
 - Tampilan responsif untuk desktop dan ponsel.
 - Database, seed, reset, dan dokumentasi pada folder `database/`.
 
@@ -91,13 +93,13 @@ Jangan menyimpan kredensial production di dalam file PHP atau repository.
 
 ## Akun demo
 
-| Username | Password | Peran |
+| Username | Password | Role / jabatan |
 |---|---|---|
-| `tilarsih` | `Tilarsih123!` | kader |
-| `titik` | `Titik123!` | kader |
-| `eka` | `Eka123!` | kader |
-| `isroh` | `Isroh123!` | kader |
-| `bidan.tri` | `BidanTri123!` | bidan |
+| `tilarsih` | `Tilarsih123!` | kader · anggota |
+| `titik` | `Titik123!` | kader · ketua |
+| `eka` | `Eka123!` | kader · anggota |
+| `isroh` | `Isroh123!` | kader · anggota |
+| `bidan.tri` | `BidanTri123!` | bidan · anggota |
 
 ## Skrining pertumbuhan
 
@@ -142,6 +144,8 @@ database/
   schema.sql
   seed_demo.sql
   reset_demo.sql
+  migrations/
+    20261217_add_users_jabatan.sql
 modules/balita/
   index.php          # daftar, pencarian, filter
   form.php           # tambah/edit
@@ -159,6 +163,8 @@ modules/laporan/
   index.php          # laporan bulanan dan rekap imunisasi
   cetak.php          # tampilan cetak/PDF dari browser
   ekspor.php         # ekspor CSV aman
+modules/users/
+  index.php          # kelola akun kader/bidan khusus ketua kader
 modules/gizi/
   index.html         # panduan MPASI offline
 assets/js/app.js       # tombol cetak dan registrasi Service Worker
@@ -167,6 +173,7 @@ assets/css/style-v2.css
 tests/
   validate_mvp.php   # validasi database/seed
   test_assessment.php # tes domain perhitungan WHO
+  test_user_authorization.php # tes akses kelola akun berdasarkan role/jabatan
   README.md          # test plan
 docs/
   DEPLOYMENT.md

@@ -25,29 +25,34 @@ WHERE `id_posyandu` = 1;
 -- eka             / Eka123!
 -- isroh           / Isroh123!
 INSERT IGNORE INTO `users`
-  (`id_user`, `id_posyandu`, `username`, `password_hash`, `nama_lengkap`, `role`, `is_active`)
+  (`id_user`, `id_posyandu`, `username`, `password_hash`, `nama_lengkap`, `role`, `jabatan`, `is_active`)
 VALUES
   (1, 1, 'kader.demo',
    '$2y$10$Z4NrC0GhmobTnB3wKrDKBO5.CxtiArM/J3RQstOneJfCWkvHUrW0S',
-   'Kader Demo', 'kader', 0),
+   'Kader Demo', 'kader', 'anggota', 0),
   (2, 1, 'supervisor.demo',
    '$2y$10$WdL19CNtEvQH5tDe/IgvLOXTFLQUTQz0METjIn02Huj819a06yv5m',
-   'Supervisor Demo', 'supervisor', 0),
+   'Supervisor Demo', 'supervisor', 'anggota', 0),
   (7, 1, 'bidan.tri',
    '$2y$10$TIdjhXtpRIzIaVins2XxBeYONLhQpX.V593jalvXRbmA54L95LMRa',
-   'Bidan Tri', 'bidan', 1),
+   'Bidan Tri', 'bidan', 'anggota', 1),
   (3, 1, 'tilarsih',
    '$2y$10$ReJaMBrmaDm13C9rtHwGlu9ZeSYbwx7S2jcPgUmMJxlbdEHAqj95W',
-   'Tilarsih', 'kader', 1),
+   'Tilarsih', 'kader', 'anggota', 1),
   (4, 1, 'titik',
    '$2y$10$juQXS5TXfnA48rwZYN15HeSrgSHTQYVZn9Obm4/JmDRoqpNyJgWSO',
-   'Titik', 'kader', 1),
+   'Titik', 'kader', 'ketua', 1),
   (5, 1, 'eka',
    '$2y$10$QGrzezgpMNqoOXPDhEluoeWSor5PGrukkmm1Elb40iwuq2VqNQsBq',
-   'Eka', 'kader', 1),
+   'Eka', 'kader', 'anggota', 1),
   (6, 1, 'isroh',
    '$2y$10$uEPByIZUi/T2lCS7GKhbW.VqseGyhnTwEpmHwmBxMCBtETvWJEAly',
-   'Isroh', 'kader', 1);
+   'Isroh', 'kader', 'anggota', 1);
+
+UPDATE `users`
+SET `role` = 'kader',
+    `jabatan` = 'ketua'
+WHERE `username` = 'titik' AND `is_active` = 1;
 
 -- Standar LMS WHO 2006 untuk skrining antropometri balita.
 INSERT IGNORE INTO `standar_antropometri`

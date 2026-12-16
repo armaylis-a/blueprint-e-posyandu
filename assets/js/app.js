@@ -6,6 +6,14 @@ document.addEventListener('click', function (event) {
     }
 });
 
+document.addEventListener('submit', function (event) {
+    var form = event.target.closest('form[data-confirm]');
+
+    if (form && !window.confirm(form.getAttribute('data-confirm'))) {
+        event.preventDefault();
+    }
+});
+
 (function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) {
         return;

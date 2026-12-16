@@ -28,6 +28,21 @@ try {
     $addCheck('Seed minimal tersedia', (int) ($row['posyandu'] ?? 0) >= 1, json_encode($row, JSON_UNESCAPED_UNICODE));
     $addCheck('Balita sintetis tersedia', (int) ($row['balita'] ?? 0) >= 8, 'minimal 8 data demo');
 
+    $jabatanColumn = (int) db()->query(
+        "SELECT COUNT(*) FROM information_schema.columns
+         WHERE table_schema = DATABASE()
+           AND table_name = 'users'
+           AND column_name = 'jabatan'"
+    )->fetchColumn();
+    $addCheck('Kolom jabatan pengguna tersedia', $jabatanColumn === 1);
+
+    $initialChair = db()->query(
+        "SELECT COUNT(*) FROM users
+         WHERE username = 'titik' AND role = 'kader'
+           AND jabatan = 'ketua' AND is_active = 1"
+    )->fetchColumn();
+    $addCheck('Akun demo ketua tersedia', (int) $initialChair === 1, 'titik');
+
     $hashCount = (int) db()->query(
         'SELECT COUNT(*) FROM users WHERE password_hash LIKE \'$2y$%\' OR password_hash LIKE \'$2b$%\''
     )->fetchColumn();

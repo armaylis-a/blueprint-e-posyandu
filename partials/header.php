@@ -52,6 +52,9 @@ $flash = get_flash();
                 <a href="<?= e(app_url('modules/imunisasi/jenis.php')) ?>">Jenis Imunisasi</a>
                 <a href="<?= e(app_url('modules/imunisasi/jadwal.php')) ?>">Jadwal Imunisasi</a>
                 <a href="<?= e(app_url('modules/laporan/index.php')) ?>">Laporan</a>
+                <?php if (auth_user_can_manage_accounts($currentUser)): ?>
+                    <a href="<?= e(app_url('modules/users/index.php')) ?>">Kelola Akun</a>
+                <?php endif; ?>
             </nav>
         </header>
     <?php endif; ?>
