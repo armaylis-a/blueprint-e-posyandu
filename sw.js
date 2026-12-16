@@ -1,12 +1,12 @@
 /* eslint-env serviceworker */
 
-const CACHE_NAME = 'eposyandu-v7';
+const CACHE_NAME = 'eposyandu-v10';
 const OFFLINE_URL = './offline.html';
 const PRECACHE_URLS = [
     OFFLINE_URL,
     './modules/gizi/index.html',
-    './assets/css/style-v2.css?v=2',
-    './assets/js/app.js',
+    './assets/css/style-v2.css?v=3',
+    './assets/js/app.js?v=3',
     './assets/images/icon-192.png',
     './assets/images/icon-512.png'
 ];
@@ -62,7 +62,7 @@ self.addEventListener('fetch', (event) => {
 
     if (isStaticAsset(url)) {
         event.respondWith(
-            caches.match(request, { ignoreSearch: true }).then((cached) => {
+            caches.match(request).then((cached) => {
                 return cached || fetch(request).then((response) => {
                     if (response && response.ok) {
                         const copy = response.clone();

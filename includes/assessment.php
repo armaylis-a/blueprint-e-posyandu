@@ -172,13 +172,7 @@ function classify_who_indicator(float $zScore, string $indicator): string
     if ($zScore <= 1) {
         return 'gizi_baik';
     }
-    if ($zScore <= 2) {
-        return 'risiko_gizi_lebih';
-    }
-    if ($zScore <= 3) {
-        return 'gizi_lebih';
-    }
-    return 'obesitas';
+    return 'risiko_gizi_lebih';
 }
 
 function who_indicator_label(string $status): string
@@ -249,6 +243,71 @@ function who_growth_assessment(
         'status_berat_badan' => $statusWeight,
         'perlu_tinjauan' => $needsReview ? 1 : 0,
         'catatan' => $catatan,
+    ];
+}
+
+function who_weight_for_height_reference(string $sex, int $wholeMonths, float $heightCm): ?array
+{
+    $indicator = $wholeMonths < 24 ? 'weight_for_length' : 'weight_for_height';
+    $lms = who_lms_at($indicator, $sex, $heightCm);
+    if ($lms === null) {
+        return null;
+    }
+
+    $thresholds = [];
+    foreach ([-3.0, -2.0, 0.0, 1.0, 2.0, 3.0] as $zScore) {
+        $curveKey = [
+            '-3.000' => 'SD3neg',
+            '-2.000' => 'SD2neg',
+            '0.000' => 'M',
+            '2.000' => 'SD2',
+            '3.000' => 'SD3',
+        ][number_format($zScore, 3, '.', '')] ?? null;
+
+        if ($curveKey !== null) {
+            $weightKg = $lms[$curveKey];
+        } elseif (abs($lms['L']) < 0.000001) {
+            $weightKg = $lms['M'] * exp($zScore * $lms['S']);
+        } else {
+            $base = 1 + ($lms['L'] * $lms['S'] * $zScore);
+            $weightKg = $base > 0
+                ? $lms['M'] * pow($base, 1 / $lms['L'])
+                : null;
+        }
+
+        if ($weightKg === null || !is_finite($weightKg)) {
+            return null;
+        }
+
+        $thresholds[] = [
+            'z_score' => $zScore,
+            'weight_kg' => round($weightKg, 3),
+        ];
+    }
+
+    return [
+        'median_kg' => $lms['M'],
+        'thresholds' => $thresholds,
+    ];
+}
+
+function who_growth_reference_details(
+    string $sex,
+    int $ageDays,
+    int $wholeMonths,
+    float $heightCm
+): ?array {
+    $heightForAge = who_lms_at('height_for_age', $sex, $ageDays);
+    $weightForAge = who_lms_at('weight_for_age', $sex, $ageDays);
+
+    if ($heightForAge === null || $weightForAge === null) {
+        return null;
+    }
+
+    return [
+        'tb_u_median_cm' => $heightForAge['M'],
+        'bb_u_median_kg' => $weightForAge['M'],
+        'bb_tb' => who_weight_for_height_reference($sex, $wholeMonths, $heightCm),
     ];
 }
 

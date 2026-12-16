@@ -1408,3 +1408,129 @@ td small {
         padding: 18px 0 26px;
     }
 }
+
+.analysis-panel {
+    margin: 20px 0;
+    padding: 20px;
+    background: #f7fbfc;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+.analysis-panel [hidden] {
+    display: none !important;
+}
+
+.analysis-panel .panel-heading {
+    margin-bottom: 12px;
+}
+
+.analysis-panel .panel-heading p:last-child {
+    margin-bottom: 0;
+}
+
+.analysis-primary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    color: #fff;
+    background: linear-gradient(130deg, #125f70, #1593a1);
+    border-radius: 12px;
+}
+
+.analysis-primary > div:first-child {
+    display: grid;
+    gap: 4px;
+}
+
+.analysis-label {
+    font-size: 0.78rem;
+    opacity: 0.85;
+}
+
+.analysis-primary strong {
+    font-size: 1.25rem;
+    text-transform: capitalize;
+}
+
+.analysis-zscore {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.analysis-zscore small {
+    font-size: 0.76rem;
+}
+
+.analysis-meta {
+    margin: 10px 0 20px;
+    color: var(--muted);
+    font-size: 0.84rem;
+}
+
+.analysis-panel h3 {
+    margin: 18px 0 10px;
+    font-size: 0.98rem;
+}
+
+.analysis-support-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.analysis-support-card {
+    display: grid;
+    gap: 5px;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.analysis-support-card > strong {
+    color: var(--primary-dark);
+}
+
+.analysis-support-card small {
+    color: var(--muted);
+}
+
+.analysis-reference {
+    margin-top: 18px;
+}
+
+.analysis-reference h3 {
+    margin-top: 0;
+}
+
+.analysis-reference .muted {
+    margin-bottom: 10px;
+    font-size: 0.84rem;
+}
+
+.analysis-reference .data-table {
+    background: #fff;
+}
+
+.analysis-disclaimer {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+@media (max-width: 640px) {
+    .analysis-panel {
+        padding: 16px;
+    }
+
+    .analysis-support-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -72,7 +72,7 @@ Perhitungan menggunakan tabel LMS Standar Pertumbuhan Anak WHO 2006. Hasil skrin
     </section>
 <?php else: ?>
     <section class="panel form-panel">
-        <form method="post" action="<?= e(app_url('modules/timbangan/simpan.php')) ?>" class="data-form">
+        <form method="post" action="<?= e(app_url('modules/timbangan/simpan.php')) ?>" class="data-form" data-anthro-analysis-url="<?= e(app_url('modules/timbangan/analisis.php')) ?>">
             <?= csrf_field() ?>
 
             <div class="form-grid">
@@ -97,16 +97,62 @@ Perhitungan menggunakan tabel LMS Standar Pertumbuhan Anak WHO 2006. Hasil skrin
 
                 <div class="field">
                     <label for="berat_badan">Berat badan (kg) <span class="required">*</span></label>
-                    <input id="berat_badan" name="berat_badan" type="number" value="<?= e($selectedWeight) ?>" min="0.1" max="200" step="0.01" placeholder="Contoh: 9.50" required>
+                    <input id="berat_badan" name="berat_badan" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" maxlength="10" value="<?= e($selectedWeight) ?>" placeholder="Contoh: 9,50" required>
                     <?php if ($message = field_error($errors, 'berat_badan')): ?><small class="field-error"><?= e($message) ?></small><?php endif; ?>
                 </div>
 
                 <div class="field">
                     <label for="tinggi_badan">Tinggi badan (cm) <span class="required">*</span></label>
-                    <input id="tinggi_badan" name="tinggi_badan" type="number" value="<?= e($selectedHeight) ?>" min="1" max="200" step="0.01" placeholder="Contoh: 68.50" required>
+                    <input id="tinggi_badan" name="tinggi_badan" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" maxlength="10" value="<?= e($selectedHeight) ?>" placeholder="Contoh: 68,50" required>
                     <?php if ($message = field_error($errors, 'tinggi_badan')): ?><small class="field-error"><?= e($message) ?></small><?php endif; ?>
                 </div>
             </div>
+
+            <section class="analysis-panel" data-anthro-analysis aria-live="polite">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">ANALISIS OTOMATIS · WHO 2006 · PERMENKES NO. 2/2020</p>
+                        <h2>Analisis status gizi</h2>
+                        <p class="muted" data-analysis-message>Isi balita, tanggal pemeriksaan, berat, dan tinggi untuk melihat hasil analisis.</p>
+                    </div>
+                </div>
+                <div data-analysis-results hidden>
+                    <div class="analysis-primary">
+                        <div>
+                            <span class="analysis-label">Status gizi utama · BB/TB</span>
+                            <strong data-analysis-primary-status></strong>
+                        </div>
+                        <div class="analysis-zscore"><span data-analysis-primary-zscore></span><small>SD</small></div>
+                    </div>
+                    <p class="analysis-meta" data-analysis-meta></p>
+
+                    <h3>Indeks pendukung</h3>
+                    <div class="analysis-support-grid">
+                        <article class="analysis-support-card">
+                            <strong>BB/U</strong>
+                            <span>Z-score <b data-analysis-bbu-zscore></b> SD</span>
+                            <small data-analysis-bbu-detail></small>
+                        </article>
+                        <article class="analysis-support-card">
+                            <strong>TB/U</strong>
+                            <span>Z-score <b data-analysis-tbu-zscore></b> SD</span>
+                            <small data-analysis-tbu-detail></small>
+                        </article>
+                    </div>
+
+                    <div class="analysis-reference">
+                        <h3>Median dan ambang BB/TB menurut jenis kelamin</h3>
+                        <p class="muted" data-analysis-reference-meta></p>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead><tr><th>Nilai Z-score</th><th>Batas berat badan (kg)</th></tr></thead>
+                                <tbody data-analysis-thresholds></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <p class="analysis-disclaimer">Status utama ditentukan dari BB/TB; BB/U dan TB/U adalah informasi pendukung. Untuk menampilkan empat kategori, seluruh BB/TB di atas +1 SD dikelompokkan sebagai risiko gizi lebih. Hasil merupakan skrining, bukan diagnosis klinis.</p>
+                </div>
+            </section>
 
             <div class="field">
                 <label for="catatan">Catatan</label>

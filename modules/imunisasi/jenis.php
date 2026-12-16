@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require();
 auth_require_role('kader', 'bidan');
+$canManageTypes = (auth_user()['role'] ?? '') === 'bidan';
 
 $types = [];
 $databaseReady = true;
@@ -25,7 +26,7 @@ require __DIR__ . '/../../partials/header.php';
     <div>
         <p class="eyebrow">MODUL IMUNISASI · POSYANDU ANGGREK</p>
         <h1>Jenis Imunisasi</h1>
-        <p class="muted">Kelola katalog vaksin yang digunakan pada jadwal posyandu.</p>
+        <p class="muted"><?= $canManageTypes ? 'Kelola katalog vaksin yang digunakan pada jadwal posyandu.' : 'Daftar vaksin yang digunakan pada jadwal posyandu.' ?></p>
     </div>
 </section>
 
@@ -46,7 +47,10 @@ require __DIR__ . '/../../partials/header.php';
     </div>
 
     <?php if ($types === []): ?>
-        <div class="empty-state-box"><strong>Belum ada jenis imunisasi.</strong><p>Tambahkan jenis vaksin pada formulir berikut.</p></div>
+        <div class="empty-state-box">
+            <strong>Belum ada jenis imunisasi.</strong>
+            <p><?= $canManageTypes ? 'Tambahkan jenis vaksin melalui formulir di bawah.' : 'Minta bidan menambahkan jenis vaksin ke katalog.' ?></p>
+        </div>
     <?php else: ?>
         <div class="table-wrap">
             <table class="data-table">
@@ -65,6 +69,7 @@ require __DIR__ . '/../../partials/header.php';
     <?php endif; ?>
 </section>
 
+<?php if ($canManageTypes): ?>
 <section class="panel form-panel">
     <div class="panel-heading"><div><p class="eyebrow">KATALOG</p><h2>Tambah jenis imunisasi</h2></div></div>
     <form method="post" action="<?= e(app_url('modules/imunisasi/simpan_jenis.php')) ?>" class="data-form">
@@ -86,5 +91,6 @@ require __DIR__ . '/../../partials/header.php';
         <button class="button button-primary" type="submit">Simpan jenis</button>
     </form>
 </section>
+<?php endif; ?>
 
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

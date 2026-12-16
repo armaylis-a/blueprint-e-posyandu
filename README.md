@@ -16,12 +16,13 @@ Aplikasi web-mobile berbasis PHP Native, MySQL/MariaDB, CSS responsif, dan PWA u
 - Dashboard terlindungi dengan pemeriksaan session.
 - CRUD data balita: daftar, pencarian, tambah, edit, detail, dan arsip soft delete.
 - Input timbangan kader dengan perhitungan usia server-side dan skrining LMS WHO 2006 (TB/U, BB/U, BB/TB).
+- Panel analisis otomatis saat input pengukuran, dengan status utama BB/TB, indeks pendukung BB/U dan TB/U, median acuan, serta ambang berat badan menurut tinggi/panjang dan jenis kelamin.
 - Katalog jenis imunisasi dan jadwal per balita dengan usia target pilihan serta tanggal kalender.
 - Laporan bulanan pengukuran dan rekap jadwal imunisasi per balita, termasuk tampilan cetak dan ekspor CSV.
 - PWA installable dengan halaman offline khusus informasi gizi/MPASI.
 - Service Worker hanya meng-cache aset publik; halaman PHP/API tidak di-cache.
 - Validasi server-side, prepared statement, CSRF, RBAC, dan audit log untuk perubahan data.
-- Kader mendapat akses seluruh modul; bidan mendapat akses kelola balita, jenis/jadwal imunisasi, dan laporan.
+- Kader dapat melihat katalog jenis imunisasi dan memakai modul operasional; hanya bidan yang dapat menambah jenis imunisasi. Bidan juga dapat mengelola balita, jadwal imunisasi, dan laporan.
 - Tampilan responsif untuk desktop dan ponsel.
 - Database, seed, reset, dan dokumentasi pada folder `database/`.
 
@@ -100,7 +101,7 @@ Jangan menyimpan kredensial production di dalam file PHP atau repository.
 
 ## Skrining pertumbuhan
 
-Perhitungan memakai LMS dan tabel referensi WHO Child Growth Standards 2006 untuk panjang/tinggi-untuk-usia, berat-untuk-usia, serta berat-untuk-panjang/tinggi. Dataset ringkas tersedia di `database/who_anthro_2006.csv`; sumber dan indikatornya dicantumkan di `database/README.md`.
+Perhitungan memakai LMS dan tabel referensi WHO Child Growth Standards 2006 untuk panjang/tinggi-untuk-usia, berat-untuk-usia, serta berat-untuk-panjang/tinggi. Panel input menampilkan status BB/TB, nilai median dan ambang berat menurut panjang/tinggi serta jenis kelamin; BB/U dan TB/U hanya informasi pendukung. Untuk mempertahankan empat label yang diminta pada panel, nilai BB/TB di atas +1 SD diringkas sebagai risiko gizi lebih, sementara ambang +2 dan +3 SD tetap ditampilkan. Dataset ringkas tersedia di `database/who_anthro_2006.csv`; sumber dan indikatornya dicantumkan di `database/README.md`.
 
 Hasil adalah skrining, **bukan diagnosis klinis**. Perlu validasi perhitungan dan tindak lanjut oleh tenaga kesehatan sebelum penggunaan klinis.
 

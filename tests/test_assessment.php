@@ -24,9 +24,26 @@ $checks = [
         classify_who_indicator(-2.0, 'height_for_age') === 'normal',
     'weight threshold classifies below minus two' =>
         classify_who_indicator(-2.001, 'weight_for_age') === 'berat_kurang',
+    'weight-for-height minus-three boundary is gizi kurang' =>
+        classify_who_indicator(-3.0, 'weight_for_height') === 'gizi_kurang',
+    'weight-for-height below minus-three is gizi buruk' =>
+        classify_who_indicator(-3.001, 'weight_for_height') === 'gizi_buruk',
+    'weight-for-height minus-two boundary is gizi baik' =>
+        classify_who_indicator(-2.0, 'weight_for_height') === 'gizi_baik',
+    'weight-for-height plus-one boundary remains gizi baik' =>
+        classify_who_indicator(1.0, 'weight_for_height') === 'gizi_baik',
+    'weight-for-height status is restricted to the four requested categories' =>
+        classify_who_indicator(2.5, 'weight_for_height') === 'risiko_gizi_lebih',
     'age decimal is derived from total days once' =>
         calculate_age_details('2024-01-01', '2025-01-01')['decimal_months'] === 12.02,
 ];
+$girlReference = who_weight_for_height_reference('P', 0, 45);
+$checks['weight-for-length median matches the WHO reference'] =
+    is_array($girlReference)
+    && abs($girlReference['median_kg'] - 2.4607) < 0.001;
+$plusOneThreshold = is_array($girlReference) ? $girlReference['thresholds'][3]['weight_kg'] : 0.0;
+$checks['weight-for-length plus-one threshold calculates to z=1'] =
+    abs((who_lms_zscore('weight_for_length', 'P', 45, $plusOneThreshold) ?? 99.0) - 1.0) < 0.01;
 $partialAssessment = who_growth_assessment('L', 0, 0, 3.3464, 44.9);
 $checks['out-of-range weight-for-length preserves other indicators and flags review'] =
     is_array($partialAssessment)
