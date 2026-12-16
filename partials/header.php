@@ -19,7 +19,7 @@ $flash = get_flash();
     <link rel="stylesheet" href="<?= e(app_url('assets/css/style-v2.css')) ?>">
 </head>
 <body class="<?= e($bodyClass ?? '') ?>">
-<div class="app-shell">
+<div class="app-shell<?= $showNavigation ? ' app-shell-with-navigation' : '' ?>">
     <?php if ($showNavigation): ?>
         <header class="topbar">
             <div class="topbar-inner">
