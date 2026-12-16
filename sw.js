@@ -1,6 +1,6 @@
 /* eslint-env serviceworker */
 
-const CACHE_NAME = 'eposyandu-v4';
+const CACHE_NAME = 'eposyandu-v5';
 const OFFLINE_URL = './offline.html';
 const PRECACHE_URLS = [
     OFFLINE_URL,
