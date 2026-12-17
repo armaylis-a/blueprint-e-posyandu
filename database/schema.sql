@@ -9,12 +9,6 @@
 SET NAMES utf8mb4;
 SET time_zone = '+07:00';
 
-CREATE DATABASE IF NOT EXISTS `e_posyandu_mvp`
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE `e_posyandu_mvp`;
-
 -- Catatan:
 -- 1. Script ini aman dijalankan ulang untuk membuat tabel yang belum ada.
 -- 2. Perubahan skema berikutnya sebaiknya dibuat sebagai migration terpisah.
