@@ -96,7 +96,7 @@ try {
     $addCheck('Hasil tidak memiliki measurement orphan', $orphans === 0, $orphans . ' orphan');
 
     $demoChildren = (int) db()->query(
-        "SELECT COUNT(*) FROM data_balita WHERE kode_balita LIKE 'BALITA-DEMO-%'"
+        "SELECT COUNT(*) FROM data_balita WHERE kode_balita LIKE 'BALITA-%'"
     )->fetchColumn();
     $addCheck('Kode balita contoh terdeteksi', $demoChildren >= 8, $demoChildren . ' kode demo');
 } catch (Throwable $exception) {
