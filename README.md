@@ -11,7 +11,7 @@ Aplikasi web-mobile berbasis PHP Native, MySQL/MariaDB, CSS responsif, dan PWA u
 - Password disimpan sebagai hash bcrypt (`password_hash`).
 - Prepared statement PDO untuk query akun.
 - Regenerasi session ID setelah login.
-- CSRF token pada login dan logout.
+- CSRF token pada login, logout, dan seluruh operasi POST yang mengubah data (balita, timbangan, imunisasi, kelola akun, dan analisis antropometri).
 - Session cookie `HttpOnly`, `SameSite=Lax`, dan opsi `Secure` untuk HTTPS.
 - Rate limit login sederhana per session untuk demo.
 - Dashboard terlindungi dengan pemeriksaan session.
@@ -89,7 +89,20 @@ SESSION_SECURE=true   # hanya saat memakai HTTPS
 APP_DEBUG=false
 ```
 
-Jangan menyimpan kredensial production di dalam file PHP atau repository.
+Jika shared hosting tidak menyediakan environment variable, buat file `config/database.local.php` (sudah diabaikan Git) yang mengembalikan array konfigurasi:
+
+```php
+<?php
+return [
+    'DB_HOST'     => 'localhost',
+    'DB_PORT'     => '3306',
+    'DB_NAME'     => 'nama_database',
+    'DB_USER'     => 'nama_user',
+    'DB_PASSWORD' => 'password_database',
+];
+```
+
+Variabel lingkungan tetap diutamakan jika keduanya diisi. Jangan menyimpan kredensial production di dalam file yang di-commit atau di repository.
 
 ## Akun demo
 
@@ -141,9 +154,12 @@ partials/
   header.php
   footer.php
 database/
+  .htaccess
+  README.md          # sumber dan cakupan data WHO
   schema.sql
   seed_demo.sql
   reset_demo.sql
+  who_anthro_2006.csv # dataset LMS WHO 2006
   migrations/
     20261217_add_users_jabatan.sql
 modules/balita/

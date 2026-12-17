@@ -17,14 +17,23 @@ function db(): PDO
         return $pdo;
     }
 
-    $host = getenv('DB_HOST') ?: '127.0.0.1';
-    $port = getenv('DB_PORT') ?: '3306';
-    $name = getenv('DB_NAME') ?: 'e_posyandu_mvp';
-    $user = getenv('DB_USER') ?: 'root';
+    $local = [];
+    $localConfigFile = __DIR__ . '/database.local.php';
+    if (is_file($localConfigFile)) {
+        $loaded = require $localConfigFile;
+        if (is_array($loaded)) {
+            $local = $loaded;
+        }
+    }
+
+    $host = getenv('DB_HOST') ?: ($local['DB_HOST'] ?? '127.0.0.1');
+    $port = getenv('DB_PORT') ?: ($local['DB_PORT'] ?? '3306');
+    $name = getenv('DB_NAME') ?: ($local['DB_NAME'] ?? 'e_posyandu_mvp');
+    $user = getenv('DB_USER') ?: ($local['DB_USER'] ?? 'root');
     $password = getenv('DB_PASSWORD');
 
     if ($password === false) {
-        $password = '';
+        $password = $local['DB_PASSWORD'] ?? '';
     }
 
     $dsn = sprintf(

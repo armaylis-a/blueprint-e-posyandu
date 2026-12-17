@@ -3,7 +3,13 @@ Options -Indexes
 # Jangan ekspos metadata repository atau folder internal melalui web.
 RedirectMatch 404 (?i)/\.git(?:/|$)
 RedirectMatch 404 (?i)/\.(?:env|kilo)(?:/|$)
-RedirectMatch 404 (?i)/(?:\.kilo|tests|docs|database)(?:/|$)
+RedirectMatch 404 (?i)/(?:\.kilo|tests|docs|database|config|includes|partials)(?:/|$)
+
+# Opsional: aktifkan setelah sertifikat SSL/HTTPS hosting aktif untuk
+# memaksa semua akses ke HTTPS (hapus tanda # pada tiga baris berikut).
+# RewriteEngine On
+# RewriteCond %{HTTPS} !=on
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 <IfModule mod_authz_core.c>
     Require all granted
