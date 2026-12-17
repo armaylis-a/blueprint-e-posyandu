@@ -7,7 +7,6 @@
 -- =============================================================================
 
 SET NAMES utf8mb4;
-USE `e_posyandu_mvp`;
 
 -- Posyandu demo
 INSERT IGNORE INTO `posyandu`
